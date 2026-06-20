@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BizIQ — Professional SME Analysis Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/docx@9.0.2/build/index.umd.js"></script>
+<style>
+:root {
+  --bg: #F8F7F4;
+  --bg2: #F0EDE8;
+  --bg3: #E8E3DB;
+  --ink: #0A1628;
+  --ink2: #1E3048;
+  --ink3: #2E4A6A;
+  --muted: #6B7A8D;
+  --muted2: #8E9BAA;
+  --line: rgba(10,22,40,0.1);
+  --line2: rgba(10,22,40,0.06);
+  --accent: #1B4FD8;
+  --accent2: #0EA472;
+  --accent3: #D4820A;
+  --red: #C8322A;
+  --yellow: #D4820A;
+  --green: #0EA472;
+  --mono: 'JetBrains Mono', monospace;
+  --head: 'Space Grotesk', sans-serif;
+  --body: 'Inter', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+
+/* ── TOPBAR ── */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:52px;
+  background:var(--ink);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.topbar-logo{display:flex;align-items:center;gap:10px;}
+.topbar-logo-mark{
+  width:28px;height:28px;border-radius:6px;
+  background:linear-gradient(135deg,var(--accent),#3B82F6);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:#fff;font-family:var(--head);
+}
+.topbar-name{font-family:var(--head);font-size:15px;font-weight:700;color:#fff;letter-spacing:-0.3px;}
+.topbar-tag{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,0.35);letter-spacing:1px;text-transform:uppercase;margin-left:12px;padding-left:12px;border-left:1px solid rgba(255,255,255,0.1);}
+.topbar-right{display:flex;align-items:center;gap:16px;}
+.topbar-step{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:0.5px;}
+.topbar-step span{color:rgba(255,255,255,0.9);font-weight:500;}
+
+/* ── LAYOUT ── */
+.shell{display:flex;min-height:100vh;padding-top:52px;}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:220px;flex-shrink:0;
+  background:var(--ink2);
+  position:fixed;top:52px;left:0;bottom:0;
+  overflow-y:auto;
+  display:flex;flex-direction:column;
+  z-index:100;
+}
+.sidebar-section{padding:20px 16px 8px;}
+.sidebar-label{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.25);margin-bottom:8px;}
+.sidebar-item{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 12px;border-radius:7px;
+  cursor:pointer;margin-bottom:2px;
+  transition:all 0.15s;
+  color:rgba(255,255,255,0.5);font-size:13px;font-weight:500;
+}
+.sidebar-item:hover{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.8);}
+.sidebar-item.active{background:rgba(27,79,216,0.25);color:#fff;border-left:2px solid var(--accent);}
+.sidebar-item.done{color:rgba(255,255,255,0.55);}
+.sidebar-item.done .step-icon{background:var(--green);color:#fff;}
+.sidebar-item.locked{opacity:0.35;cursor:default;pointer-events:none;}
+.step-icon{
+  width:22px;height:22px;border-radius:5px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;font-family:var(--mono);
+  background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.4);
+  transition:all 0.15s;
+}
+.sidebar-item.active .step-icon{background:var(--accent);color:#fff;}
+.sidebar-divider{height:1px;background:rgba(255,255,255,0.06);margin:12px 16px;}
+.sidebar-bottom{margin-top:auto;padding:16px;}
+.sidebar-biziq{
+  padding:12px;border-radius:8px;
+  background:rgba(27,79,216,0.15);
+  border:1px solid rgba(27,79,216,0.25);
+}
+.sidebar-biziq-title{font-family:var(--mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:4px;}
+.sidebar-biziq-val{font-family:var(--head);font-size:22px;font-weight:700;color:#fff;}
+.sidebar-biziq-sub{font-size:10px;color:rgba(255,255,255,0.35);margin-top:2px;}
+
+/* ── MAIN CONTENT ── */
+.main{margin-left:220px;flex:1;min-height:calc(100vh - 52px);}
+
+/* ── PROGRESS BAR ── */
+.progress-bar{height:3px;background:var(--line);position:relative;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),#3B82F6);transition:width 0.5s ease;border-radius:0 2px 2px 0;}
+
+/* ── PANELS ── */
+.panel{display:none;padding:32px 36px;max-width:900px;}
+.panel.active{display:block;}
+
+.panel-header{margin-bottom:28px;}
+.panel-eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.panel-eyebrow::before{content:'';width:20px;height:1px;background:var(--accent);}
+.panel-title{font-family:var(--head);font-size:26px;font-weight:700;letter-spacing:-0.5px;color:var(--ink);margin-bottom:6px;}
+.panel-sub{font-size:13px;color:var(--muted);line-height:1.6;max-width:560px;}
+
+/* ── FIELD GROUPS ── */
+.field-group{margin-bottom:28px;}
+.field-group-title{font-family:var(--head);font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;}
+.field-group-title .fgt-icon{font-size:14px;}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:11px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;color:var(--muted);}
+.field input,.field select{
+  padding:9px 12px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:8px;
+  font-size:13px;font-family:var(--body);
+  color:var(--ink);outline:none;
+  transition:border-color 0.15s,box-shadow 0.15s;
+}
+.field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(27,79,216,0.08);}
+.field-hint{font-size:10px;color:var(--muted2);margin-top:2px;}
+
+.calc-pill{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:var(--bg2);border:1px solid var(--line);
+  border-radius:8px;margin-top:10px;font-size:12px;
+}
+.calc-pill-label{color:var(--muted);}
+.calc-pill-val{font-weight:700;font-family:var(--mono);font-size:13px;}
+
+/* ── YEAR TABLE ── */
+.year-table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:13px;}
+.year-table th{background:var(--ink);color:rgba(255,255,255,0.8);padding:8px 12px;text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:0.8px;text-transform:uppercase;font-weight:500;}
+.year-table th:first-child{border-radius:6px 0 0 6px;}
+.year-table th:last-child{border-radius:0 6px 6px 0;}
+.year-table td{padding:8px 12px;border-bottom:1px solid var(--line2);}
+.year-table tr:last-child td{border-bottom:none;}
+.year-table tr:hover td{background:var(--bg2);}
+.year-table td:first-child{font-weight:500;color:var(--ink2);font-size:12px;}
+.year-table input{
+  width:100%;padding:5px 8px;background:#fff;border:1px solid var(--line);
+  border-radius:5px;font-size:12px;font-family:var(--mono);color:var(--ink);outline:none;
+  transition:border-color 0.15s;
+}
+.year-table input:focus{border-color:var(--accent);}
+.year-table .calc-cell{font-family:var(--mono);font-size:12px;color:var(--ink3);font-weight:600;background:var(--bg2);padding:5px 8px;border-radius:5px;}
+
+/* ── NAV BUTTONS ── */
+.panel-nav{display:flex;align-items:center;justify-content:space-between;margin-top:32px;padding-top:20px;border-top:1px solid var(--line);}
+.btn-back{
+  padding:9px 18px;background:transparent;border:1px solid var(--line);
+  border-radius:8px;color:var(--muted);font-size:13px;font-weight:500;
+  cursor:pointer;transition:all 0.15s;font-family:var(--body);
+}
+.btn-back:hover{border-color:var(--ink3);color:var(--ink);}
+.btn-next{
+  padding:10px 22px;background:var(--ink);border:none;
+  border-radius:8px;color:#fff;font-size:13px;font-weight:600;
+  cursor:pointer;transition:all 0.15s;font-family:var(--body);
+  display:flex;align-items:center;gap:8px;
+}
+.btn-next:hover{background:var(--accent);transform:translateY(-1px);}
+.btn-next:disabled{opacity:0.4;cursor:default;transform:none;}
+
+/* ── RESULTS ── */
+#panel-results{max-width:1100px;}
+
+.results-hero{
+  background:var(--ink);border-radius:14px;padding:28px;
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:20px;position:relative;overflow:hidden;
+}
+.results-hero::before{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,rgba(27,79,216,0.3),transparent 70%);
+}
+.results-hero-left{}
+.results-hero-eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:8px;}
+.results-hero-name{font-family:var(--head);font-size:22px;font-weight:700;color:#fff;margin-bottom:4px;}
+.results-hero-meta{font-size:12px;color:rgba(255,255,255,0.45);}
+.results-hero-right{text-align:right;position:relative;z-index:1;}
+.bhs-val{font-family:var(--head);font-size:64px;font-weight:800;letter-spacing:-3px;line-height:1;}
+.bhs-label{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:4px;}
+
+/* ── METRIC TILES ── */
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.metric-tile{
+  background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;
+  position:relative;overflow:hidden;
+}
+.metric-tile::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.metric-tile.green::before{background:var(--green);}
+.metric-tile.yellow::before{background:var(--yellow);}
+.metric-tile.red::before{background:var(--red);}
+.metric-tile.blue::before{background:var(--accent);}
+.metric-tile-val{font-family:var(--head);font-size:22px;font-weight:800;margin-bottom:2px;}
+.metric-tile-name{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);margin-bottom:2px;}
+.metric-tile-sub{font-size:10px;color:var(--muted2);}
+
+/* ── RESULTS GRID ── */
+.results-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.results-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;}
+.results-card.full{grid-column:span 2;}
+.results-card-title{font-family:var(--head);font-size:13px;font-weight:700;color:var(--ink);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.results-card-title .rct-dot{width:8px;height:8px;border-radius:2px;background:var(--accent);}
+
+/* ── DIMENSION BARS ── */
+.dim-bar{margin-bottom:14px;}
+.dim-bar-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;}
+.dim-bar-label{font-size:12px;font-weight:500;color:var(--ink2);}
+.dim-bar-right{display:flex;align-items:center;gap:8px;}
+.dim-bar-score{font-family:var(--mono);font-size:14px;font-weight:700;}
+.dim-bar-tier{font-size:10px;color:var(--muted);}
+.dim-bar-weight{font-family:var(--mono);font-size:9px;color:var(--muted2);background:var(--bg2);padding:1px 5px;border-radius:3px;}
+.track{background:var(--bg3);border-radius:4px;height:7px;overflow:hidden;}
+.fill{height:100%;border-radius:4px;transition:width 1.2s cubic-bezier(0.34,1.2,0.64,1);}
+
+/* ── VALUATION BOX ── */
+.val-range{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px;}
+.val-range-item{padding:16px;text-align:center;border-right:1px solid var(--line);}
+.val-range-item:last-child{border-right:none;}
+.val-range-label{font-family:var(--mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.val-range-val{font-family:var(--head);font-size:20px;font-weight:800;color:var(--ink);}
+.val-range-sub{font-size:10px;color:var(--muted2);margin-top:2px;}
+.val-range-item.base{background:var(--ink);} 
+.val-range-item.base .val-range-label{color:rgba(255,255,255,0.5);}
+.val-range-item.base .val-range-val{color:#fff;}
+.val-range-item.base .val-range-sub{color:rgba(255,255,255,0.4);}
+
+.method-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2);font-size:12px;}
+.method-row:last-child{border-bottom:none;}
+.method-name{color:var(--muted);}
+.method-val{font-family:var(--mono);font-weight:600;color:var(--ink2);}
+
+/* ── FLAGS ── */
+.flag{display:flex;gap:10px;padding:10px 14px;border-radius:8px;margin-bottom:8px;border-left:3px solid transparent;}
+.flag.critical{background:#FFF1F0;border-color:var(--red);}
+.flag.high{background:#FFFBF0;border-color:var(--yellow);}
+.flag.medium{background:#F0F7FF;border-color:var(--accent);}
+.flag-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:6px;}
+.flag.critical .flag-dot{background:var(--red);}
+.flag.high .flag-dot{background:var(--yellow);}
+.flag.medium .flag-dot{background:var(--accent);}
+.flag-level{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;}
+.flag.critical .flag-level{color:var(--red);}
+.flag.high .flag-level{color:var(--yellow);}
+.flag.medium .flag-level{color:var(--accent);}
+.flag-msg{font-size:12px;color:var(--ink2);line-height:1.5;}
+
+/* ── RECS ── */
+.rec{padding:12px 14px;border-radius:8px;background:var(--bg2);border:1px solid var(--line);border-left:3px solid var(--accent);margin-bottom:8px;}
+.rec.hp{border-left-color:var(--red);}
+.rec.mp{border-left-color:var(--yellow);}
+.rec.lp{border-left-color:var(--green);}
+.rec-tags{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;}
+.rec-tag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:3px;text-transform:uppercase;letter-spacing:0.5px;}
+.rec-tag.cat{background:rgba(27,79,216,0.1);color:var(--accent);}
+.rec-tag.hp{background:rgba(200,50,42,0.1);color:var(--red);}
+.rec-tag.mp{background:rgba(212,130,10,0.1);color:var(--yellow);}
+.rec-tag.lp{background:rgba(14,164,114,0.1);color:var(--green);}
+.rec-text{font-size:12px;color:var(--ink2);line-height:1.6;}
+
+/* ── AI SUMMARY ── */
+.ai-box{background:var(--ink);border-radius:10px;padding:20px;margin-bottom:16px;}
+.ai-box-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.ai-gem{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--accent),#3B82F6);display:flex;align-items:center;justify-content:center;font-size:13px;}
+.ai-box-title{font-family:var(--head);font-size:14px;font-weight:700;color:#fff;}
+.ai-box-sub{font-size:10px;color:rgba(255,255,255,0.35);margin-top:1px;}
+.ai-text{font-size:13px;line-height:1.85;color:rgba(255,255,255,0.75);white-space:pre-wrap;}
+.ai-loading{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.4);font-size:12px;padding:10px 0;}
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,0.1);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── DOWNLOAD BTN ── */
+.dl-btn{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 20px;background:var(--accent);border:none;border-radius:9px;
+  color:#fff;font-size:13px;font-weight:700;font-family:var(--body);
+  cursor:pointer;transition:all 0.15s;
+}
+.dl-btn:hover{background:#1440B0;transform:translateY(-1px);}
+.dl-btn:disabled{opacity:0.5;cursor:default;transform:none;}
+.dl-btn-icon{font-size:16px;}
+
+.action-row{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+
+/* ── SENSITIVITY TABLE ── */
+.sens-table{width:100%;border-collapse:collapse;font-size:11px;font-family:var(--mono);}
+.sens-table th{background:var(--ink);color:rgba(255,255,255,0.7);padding:6px 10px;text-align:center;font-size:9px;letter-spacing:0.5px;}
+.sens-table td{padding:6px 10px;text-align:center;border:1px solid var(--line);}
+.sens-table .row-head{background:var(--bg2);font-weight:600;color:var(--ink2);text-align:left;}
+.sens-table .base-cell{background:var(--accent);color:#fff;font-weight:700;}
+.sens-table .high-cell{background:rgba(14,164,114,0.1);color:var(--green);}
+.sens-table .low-cell{background:rgba(200,50,42,0.06);color:var(--red);}
+
+/* ── SDE WATERFALL ── */
+.waterfall{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
+.wf-row{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:5px;font-size:12px;}
+.wf-row.pos{background:rgba(14,164,114,0.08);}
+.wf-row.neg{background:rgba(200,50,42,0.06);}
+.wf-row.total{background:var(--ink);color:#fff;font-weight:700;}
+.wf-row.sub{background:var(--bg2);}
+.wf-label{color:inherit;font-weight:500;}
+.wf-row.total .wf-label{color:rgba(255,255,255,0.8);}
+.wf-val{font-family:var(--mono);font-weight:600;}
+.wf-row.pos .wf-val{color:var(--green);}
+.wf-row.neg .wf-val{color:var(--red);}
+.wf-row.total .wf-val{color:#fff;}
+
+/* ── PROJECTIONS ── */
+.proj-table{width:100%;border-collapse:collapse;font-size:12px;}
+.proj-table th{background:var(--bg2);color:var(--ink2);padding:8px 12px;text-align:right;font-weight:600;font-size:11px;border-bottom:2px solid var(--line);}
+.proj-table th:first-child{text-align:left;}
+.proj-table td{padding:7px 12px;border-bottom:1px solid var(--line2);text-align:right;font-family:var(--mono);font-size:11px;}
+.proj-table td:first-child{text-align:left;font-family:var(--body);font-size:12px;font-weight:500;color:var(--ink2);}
+.proj-table .total-row td{font-weight:700;background:var(--bg2);color:var(--ink);}
+.proj-table .sde-row td{font-weight:800;color:var(--accent);border-top:2px solid var(--line);}
+
+/* ── LOADING OVERLAY ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(248,247,244,0.92);z-index:500;align-items:center;justify-content:center;flex-direction:column;gap:14px;backdrop-filter:blur(4px);}
+.overlay.show{display:flex;}
+.overlay-spinner{width:40px;height:40px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;}
+.overlay-title{font-family:var(--head);font-size:16px;font-weight:700;color:var(--ink);}
+.overlay-sub{font-size:12px;color:var(--muted);}
+
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .main{margin-left:0;}
+  .panel{padding:20px;}
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr 1fr;}
+  .metric-grid{grid-template-columns:1fr 1fr;}
+  .results-grid{grid-template-columns:1fr;}
+  .results-card.full{grid-column:span 1;}
+}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay">
+  <div class="overlay-spinner"></div>
+  <div class="overlay-title" id="overlayTitle">Running Analysis</div>
+  <div class="overlay-sub" id="overlaySub">Calculating scores and valuations...</div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="topbar-logo-mark">B</div>
+    <span class="topbar-name">BizIQ</span>
+    <span class="topbar-tag">SME Analysis Platform</span>
+  </div>
+  <div class="topbar-right">
+    <span class="topbar-step">Step <span id="stepIndicator">1</span> of 6</span>
+  </div>
+</div>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Analysis Steps</div>
+      <div class="sidebar-item active" id="nav-0" onclick="goToPanel(0)">
+        <div class="step-icon">1</div>Business Profile
+      </div>
+      <div class="sidebar-item locked" id="nav-1" onclick="goToPanel(1)">
+        <div class="step-icon">2</div>Financials
+      </div>
+      <div class="sidebar-item locked" id="nav-2" onclick="goToPanel(2)">
+        <div class="step-icon">3</div>SDE & Add-backs
+      </div>
+      <div class="sidebar-item locked" id="nav-3" onclick="goToPanel(3)">
+        <div class="step-icon">4</div>Balance Sheet
+      </div>
+      <div class="sidebar-item locked" id="nav-4" onclick="goToPanel(4)">
+        <div class="step-icon">5</div>Operations & Market
+      </div>
+      <div class="sidebar-item locked" id="nav-5" onclick="goToPanel(5)">
+        <div class="step-icon">6</div>Assumptions
+      </div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Output</div>
+      <div class="sidebar-item locked" id="nav-results" onclick="goToPanel('results')">
+        <div class="step-icon">→</div>Full Report
+      </div>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="sidebar-biziq">
+        <div class="sidebar-biziq-title">Health Score</div>
+        <div class="sidebar-biziq-val" id="sb-score">—</div>
+        <div class="sidebar-biziq-sub" id="sb-tier">Complete all steps</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:16%"></div></div>
+
+    <!-- ── PANEL 0: BUSINESS PROFILE ── -->
+    <div class="panel active" id="panel-0">
+      <div class="panel-header">
+        <div class="panel-eyebrow">Step 1 of 6</div>
+        <div class="panel-title">Business Profile</div>
+        <div class="panel-sub">Basic information about the business being evaluated. This contextualises every metric and benchmark that follows.</div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title"><span class="fgt-icon">🏢</span> Identity</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Business Name</label>
+            <input type="text" id="bizName" placeholder="e.g. Al Safa Trading LLC"/>
+          </div>
+          <div class="field">
+            <label>Industry Sector</label>
+            <select id="industry">
+              <option value="trading">Trading / Wholesale</option>
+              <option value="fb">F&B — Single Location</option>
+              <option value="services">Professional Services</option>
+              <option value="ecommerce">E-Commerce</option>
+              <option value="retail">Established Retail</option>
+              <option value="manufacturing">Manufacturing</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Years in Operation</label>
+            <input type="number" id="yearsOp" value="5" min="1"/>
+          </div>
+          <div class="field">
+            <label>Number of Employees</label>
+            <input type="number" id="employees" value="12"/>
+          </div>
+          <div class="field">
+            <label>Legal Structure</label>
+            <select id="legalStructure">
+              <option value="llc">LLC</option>
+              <option value="sole">Sole Proprietorship</option>
+              <option value="freezone">Free Zone Entity</option>
+              <option value="branch">Branch Office</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Owner Involvement</label>
+            <select id="ownerInvolvement">
+              <option value="full">Full-time (owner-operated)</option>
+              <option value="partial">Part-time</option>
+              <option value="passive">Passive / investor</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title"><span class="fgt-icon">📍</span> Location & Market</div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Emirates</label>
+            <select id="emirate">
+              <option value="dubai">Dubai</option>
+              <option value="abudhabi">Abu Dhabi</option>
+              <option value="sharjah">Sharjah</option>
+              <option value="other">Other UAE</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Primary Customer Type</label>
+            <select id="customerType">
+              <option value="b2c">B2C (consumers)</option>
+              <option value="b2b">B2B (businesses)</option>
+              <option value="mixed">Mixed</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Top Customer Concentration (%)</label>
+            <input type="number" id="custConc" value="15" min="0" max="100"/>
+            <div class="field-hint">% of revenue from single largest customer</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-nav">
+        <div></div>
+        <button class="btn-next" onclick="nextPanel(0)">Continue to Financials →</button>
+      </div>
+    </div>
+
+    <!-- ── PANEL 1: HISTORICAL FINANCIALS ── -->
+    <div class="panel" id="panel-1">
+      <div class="panel-header">
+        <div class="panel-eyebrow">Step 2 of 6</div>
+        <div class="panel-title">Historical Financials</div>
+        <div class="panel-sub">Three years of income statement data. Enter AED figures. Gross profit and EBITDA are calculated automatically.</div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title"><span class="fgt-icon">📊</span> Income Statement (AED)</div>
+        <table class="year-table" id="finTable">
+          <thead>
+            <tr>
+              <th>Line Item</th>
+              <th>Year −3 (2022)</th>
+              <th>Year −2 (2023)</th>
+              <th>Year −1 / LTM (2024)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Revenue</td><td><input type="number" id="rev0" value="1500000" oninput="calcFinancials()"/></td><td><input type="number" id="rev1" value="1850000" oninput="calcFinancials()"/></td><td><input type="number" id="rev2" value="2200000" oninput="calcFinancials()"/></td></tr>
+            <tr><td>Cost of Goods Sold (COGS)</td><td><input type="number" id="cogs0" value="900000" oninput="calcFinancials()"/></td><td><input type="number" id="cogs1" value="1110000" oninput="calcFinancials()"/></td><td><input type="number" id="cogs2" value="1320000" oninput="calcFinancials()"/></td></tr>
+            <tr style="background:var(--bg2)"><td style="font-weight:700">Gross Profit</td><td><div class="calc-cell" id="gp0">—</div></td><td><div class="calc-cell" id="gp1">—</div></td><td><div class="calc-cell" id="gp2">—</div></td></tr>
+            <tr><td>Operating Expenses (excl. owner comp)</td><td><input type="number" id="opex0" value="380000" oninput="calcFinancials()"/></td><td><input type="number" id="opex1" value="450000" oninput="calcFinancials()"/></td><td><input type="number" id="opex2" value="510000" oninput="calcFinancials()"/></td></tr>
+            <tr style="background:var(--bg2)"><td style="font-weight:700">EBITDA (Reported)</td><td><div class="calc-cell" id="ebitda0">—</div></td><td><div class="calc-cell" id="ebitda1">—</div></td><td><div class="calc-cell" id="ebitda2">—</div></td></tr>
+          </tbody>
+        </table>
+        <div class="calc-pill">
+          <span class="calc-pill-label">Revenue CAGR (3-year)</span>
+          <span class="calc-pill-val" id="cagr">—</span>
+        </div>
+      </div>
+
+      <div class="panel-nav">
+        <button class="btn-back" onclick="goToPanel(0)">← Back</button>
+        <button class="btn-next" onclick="nextPanel(1)">Continue to SDE →</button>
+      </div>
+    </div>
+
+    <!-- ── PANEL 2: SDE ── -->
+    <div class="panel" id="panel-2">
+      <div class="panel-header">
+        <div class="panel-eyebrow">Step 3 of 6</div>
+        <div class="panel-title">SDE & Owner Add-backs</div>
+        <div class="panel-sub">Seller's Discretionary Earnings captures the true cash flow a buyer inherits. Add back the owner's salary, personal expenses, and one-off items.</div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title"><span class="fgt-icon">💰</span> Owner Add-backs (AED)</div>
+        <table class="year-table">
+          <thead><tr><th>Add-back Item</th><th>Year −3</th><th>Year −2</th><th>Year −1 / LTM</th></tr></thead>
+          <tbody>
+            <tr><td>Owner's Salary / Drawings</td><td><input type="number" id="ow0" value="240000" oninput="calcSDE()"/></td><td><input type="number" id="ow1" value="270000" oninput="calcSDE()"/></td><td><input type="number" id="ow2" value="300000" oninput="calcSDE()"/></td></tr>
+            <tr><td>Personal Expenses via Business</td><td><input type="number" id="pe0" value="30000" oninput="calcSDE()"/></td><td><input type="number" id="pe1" value="35000" oninput="calcSDE()"/></td><td><input type="number" id="pe2" value="40000" oninput="calcSDE()"/></td></tr>
+            <tr><td>One-off / Non-recurring Expenses</td><td><input type="number" id="nr0" value="0" oninput="calcSDE()"/></td><td><input type="number" id="nr1" value="50000" oninput="calcSDE()"/></td><td><input type="number" id="nr2" value="0" oninput="calcSDE()"/></td></tr>
+            <tr><td>Above-market Rent (if owner-owned)</td><td><input type="number" id="rent0" value="0" oninput="calcSDE()"/></td><td><input type="number" id="rent1" value="0" oninput="calcSDE()"/></td><td><input type="number" id="rent2" value="0" oninput="calcSDE()"/></td></tr>
+            <tr style="background:var(--bg2)"><td style="font-weight:700">Total Add-backs</td><td><div class="calc-cell" id="ab0">—</div></td><td><div class="calc-cell" id="ab1">—</div></td><td><div class="calc-cell" id="ab2">—</div></td></tr>
+            <tr style="background:var(--ink)"><td style="font-weight:800;color:#fff">SDE</td><td><div class="calc-cell" id="sde0" style="background:rgba(255,255,255,0.1);color:#fff">—</div></td><td><div class="calc-cell" id="sde1" style="background:rgba(255,255,255,0.1);color:#fff">—</div></td><td><div class="calc-cell" id="sde2" style="background:rgba(255,255,255,0.1);color:#fff">—</div></td></tr>
+          </tbody>
+        </table>
+        <div class="grid-2" style="margin-top:10px">
+          <div class="calc-pill"><span class="calc-pill-label">3-Year Average SDE</span><span class="calc-pill-val" id="sdeAvg">—</span></div>
+          <div class="calc-pill"><span class="calc-pill-label">SDE Margin (Latest Year)</span><span class="calc-pill-val" id="sdeMargin">—</span></div>
+        </div>
+      </div>
+
+      <div class="panel-nav">
+        <button class="btn-back" onclick="goToPanel(1)">← Back</button>
+        <button class="btn-next" onclick="nextPanel(2)">Continue to Balance Sheet →</button>
+      </div>
+    </div>
+
+    <!-- ── PANEL 3: BALANCE SHEET ── -->
+    <div class="panel" id="panel-3">
+      <div class="panel-header">
+        <div class="panel-eyebrow">Step 4 of 6</div>
+        <div class="panel-title">Balance Sheet Snapshot</div>
+        <div class="panel-sub">Latest year balance sheet. Used to calculate the asset-floor valuation and adjust equity value for cash and debt.</div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title"><span class="fgt-icon">🏦</span> Assets</div>
+        <div class="grid-3">
+          <div class="field"><label>Cash on Hand (AED)</label><input type="number" id="cash" value="180000" oninput="calcAssets()"/></div>
+          <div class="field"><label>Inventory (AED)</label><input type="number" id="inventory" value="220000" oninput="calcAssets()"/></div>
+          <div class="field"><label>Equipment — Book Value (AED)</label><input type="number" id="equipment" value="150000" oninput="calcAssets()"/></div>
+          <div class="field"><label>Trade Debtors / Receivables (AED)</label><input type="number" id="debtors" value="90000" oninput="calcAssets()"/></div>
+          <div class="field"><label>Other Assets (AED)</label><input type="number" id="otherAssets" value="0" oninput="calcAssets()"/></div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title"><span class="fgt-icon">📋</span> Liabilities</div>
+        <div class="grid-3">
+          <div class="field"><label>Trade Payables (AED)</label><input type="number" id="payables" value="140000" oninput="calcAssets()"/></div>
+          <div class="field"><label>Bank Loans / Overdrafts (AED)</label><input type="number" id="debt" value="180000" oninput="calcAssets()"/></div>
+          <div class="field"><label>Other Liabilities (AED)</label><input type="number" id="otherLiab" value="0" oninput="calcAssets()"/></div>
+        </div>
+      </div>
+
+      <div class="calc-pill" id="assetFloorPill">
+        <span class="calc-pill-label">Estimated Asset Floor (liquidation value)</span>
+        <span class="calc-pill-val" id="assetFloorVal">—</span>
+      </div>
+
+      <div class="panel-nav">
+        <button class="btn-back" onclick="goToPanel(2)">← Back</button>
+        <button class="btn-next" onclick="nextPanel(3)">Continue to Operations →</button>
+      </div>
+    </div>
+
+    <!-- ── PANEL 4: OPERATIONS & MARKET ── -->
+    <div class="panel" id="panel-4">
+      <div class="panel-header">
+        <div class="panel-eyebrow">Step 5 of 6</div>
+        <div class="panel-title">Operations & Market Performance</div>
+        <div class="panel-sub">Operational KPIs used to score business health across five dimensions beyond financials.</div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title"><span class="fgt-icon">⭐</span> Customer Metrics</div>
+        <div class="grid-3">
+          <div class="field"><label>Customer Rating (out of 5)</label><input type="number" id="custRating" value="3.8" step="0.1" min="0" max="5"/></div>
+          <div class="field"><label>Customer Return Rate (%)</label><input type="number" id="custReturn" value="42"/></div>
+          <div class="field"><label>NPS Score (−100 to +100)</label><input type="number" id="nps" value="28" min="-100" max="100"/></div>
+          <div class="field"><label>Avg Transaction Value (AED)</label><input type="number" id="avgTx" value="850"/></div>
+          <div class="field"><label>Complaint Rate (%)</label><input type="number" id="complaintRate" value="3.2" step="0.1"/></div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title"><span class="fgt-icon">⚙️</span> Operational Efficiency</div>
+        <div class="grid-3">
+          <div class="field"><label>Employee Productivity (%)</label><input type="number" id="empProd" value="68"/><div class="field-hint">% of theoretical maximum capacity</div></div>
+          <div class="field"><label>Avg Fulfillment Time (days)</label><input type="number" id="fulfillDays" value="5"/></div>
+          <div class="field"><label>Defect / Error Rate (%)</label><input type="number" id="defectRate" value="4" step="0.1"/></div>
+          <div class="field"><label>Inventory Turnover (×/year)</label><input type="number" id="invTurn" value="8" step="0.1"/></div>
+          <div class="field"><label>Staff Turnover Rate (%/year)</label><input type="number" id="staffTurn" value="22"/></div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title"><span class="fgt-icon">📈</span> Marketing & Growth</div>
+        <div class="grid-4">
+          <div class="field"><label>Marketing ROI (×)</label><input type="number" id="mktROI" value="2.8" step="0.1"/></div>
+          <div class="field"><label>Conversion Rate (%)</label><input type="number" id="convRate" value="3.2" step="0.1"/></div>
+          <div class="field"><label>New Customers / Month</label><input type="number" id="newCust" value="38"/></div>
+          <div class="field"><label>Digital Revenue Share (%)</label><input type="number" id="digitalShare" value="25"/></div>
+        </div>
+      </div>
+
+      <div class="panel-nav">
+        <button class="btn-back" onclick="goToPanel(3)">← Back</button>
+        <button class="btn-next" onclick="nextPanel(4)">Continue to Assumptions →</button>
+      </div>
+    </div>
+
+    <!-- ── PANEL 5: ASSUMPTIONS ── -->
+    <div class="panel" id="panel-5">
+      <div class="panel-header">
+        <div class="panel-eyebrow">Step 6 of 6</div>
+        <div class="panel-title">Valuation Assumptions</div>
+        <div class="panel-sub">These drive the DCF and SDE multiple valuation. Defaults are calibrated for Dubai SMEs based on 2024–2025 market data.</div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title"><span class="fgt-icon">📐</span> Growth Projections</div>
+        <div class="grid-3">
+          <div class="field"><label>Revenue Growth — Year +1 (%)</label><input type="number" id="g1" value="15" step="0.5"/></div>
+          <div class="field"><label>Revenue Growth — Year +2 (%)</label><input type="number" id="g2" value="12" step="0.5"/></div>
+          <div class="field"><label>Revenue Growth — Year +3 (%)</label><input type="number" id="g3" value="10" step="0.5"/></div>
+          <div class="field"><label>Target Gross Margin (%)</label><input type="number" id="tGM" value="40" step="0.5"/></div>
+          <div class="field"><label>OPEX as % of Revenue</label><input type="number" id="tOpex" value="23" step="0.5"/></div>
+          <div class="field"><label>Owner Add-backs % of Revenue</label><input type="number" id="tAddbacks" value="14" step="0.5"/></div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title"><span class="fgt-icon">🔢</span> Valuation Multiples & DCF</div>
+        <div class="grid-3">
+          <div class="field"><label>SDE Multiple — Low (×)</label><input type="number" id="multLow" value="2.0" step="0.25"/></div>
+          <div class="field"><label>SDE Multiple — Base (×)</label><input type="number" id="multBase" value="2.75" step="0.25"/></div>
+          <div class="field"><label>SDE Multiple — High (×)</label><input type="number" id="multHigh" value="3.5" step="0.25"/></div>
+          <div class="field"><label>Discount Rate / WACC (%)</label><input type="number" id="wacc" value="18" step="0.5"/></div>
+          <div class="field"><label>Terminal Growth Rate (%)</label><input type="number" id="tGrowth" value="2.5" step="0.5"/></div>
+          <div class="field"><label>Terminal Exit Multiple (×)</label><input type="number" id="tMultiple" value="3" step="0.25"/></div>
+        </div>
+      </div>
+
+      <div class="panel-nav">
+        <button class="btn-back" onclick="goToPanel(4)">← Back</button>
+        <button class="btn-next" id="runBtn" onclick="runFullAnalysis()">⚡ Generate Full Report →</button>
+      </div>
+    </div>
+
+    <!-- ── RESULTS ── -->
+    <div class="panel" id="panel-results">
+      <div class="action-row">
+        <button class="dl-btn" id="dlBtn" onclick="generateWordDoc()">
+          <span class="dl-btn-icon">📄</span> Download Word Report
+        </button>
+        <button class="btn-back" onclick="goToPanel(0)" style="margin-left:auto">← Start Over</button>
+      </div>
+
+      <!-- Hero -->
+      <div class="results-hero">
+        <div class="results-hero-left">
+          <div class="results-hero-eyebrow">BizIQ Analysis Report</div>
+          <div class="results-hero-name" id="r-bizName">—</div>
+          <div class="results-hero-meta" id="r-meta">—</div>
+        </div>
+        <div class="results-hero-right">
+          <div class="bhs-val" id="r-bhs">—</div>
+          <div class="bhs-label" id="r-bhsLabel">—</div>
+        </div>
+      </div>
+
+      <!-- Metric tiles -->
+      <div class="metric-grid" id="metricTiles"></div>
+
+      <!-- AI Summary -->
+      <div class="ai-box">
+        <div class="ai-box-header">
+          <div class="ai-gem">✦</div>
+          <div>
+            <div class="ai-box-title">AI Executive Summary</div>
+            <div class="ai-box-sub">Generated by Claude Sonnet · Real-time analysis</div>
+          </div>
+        </div>
+        <div id="aiContent"><div class="ai-loading"><div class="spinner"></div>Generating executive summary...</div></div>
+      </div>
+
+      <!-- Results Grid -->
+      <div class="results-grid">
+
+        <!-- Dimension Scores -->
+        <div class="results-card">
+          <div class="results-card-title"><div class="rct-dot"></div>Business Health Score</div>
+          <div id="dimBars"></div>
+          <div style="margin-top:12px;padding:10px 12px;background:var(--bg2);border-radius:7px;font-size:11px;color:var(--muted);font-family:var(--mono)" id="formulaBox"></div>
+        </div>
+
+        <!-- Valuation -->
+        <div class="results-card">
+          <div class="results-card-title"><div class="rct-dot" style="background:var(--green)"></div>Business Valuation (AED)</div>
+          <div class="val-range" id="valRange"></div>
+          <div id="methodRows"></div>
+          <div style="font-size:10px;color:var(--muted);margin-top:10px;line-height:1.5">Triangulated range averages SDE multiple and DCF methods. Asset value treated as floor only.</div>
+        </div>
+
+        <!-- SDE Waterfall -->
+        <div class="results-card">
+          <div class="results-card-title"><div class="rct-dot" style="background:var(--accent3)"></div>SDE Build-up (Latest Year)</div>
+          <div class="waterfall" id="sdeWaterfall"></div>
+        </div>
+
+        <!-- 3-Year Projections -->
+        <div class="results-card">
+          <div class="results-card-title"><div class="rct-dot" style="background:var(--accent2)"></div>3-Year Projections</div>
+          <div id="projTable"></div>
+        </div>
+
+        <!-- Risk Flags -->
+        <div class="results-card">
+          <div class="results-card-title"><div class="rct-dot" style="background:var(--red)"></div>Risk Flags</div>
+          <div id="riskFlags"></div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="results-card">
+          <div class="results-card-title"><div class="rct-dot" style="background:var(--green)"></div>Strategic Recommendations</div>
+          <div id="recsList"></div>
+        </div>
+
+        <!-- Sensitivity Table -->
+        <div class="results-card full">
+          <div class="results-card-title"><div class="rct-dot" style="background:var(--accent3)"></div>Sensitivity Analysis — SDE × Multiple</div>
+          <div id="sensitivityTable" style="overflow-x:auto"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA & BENCHMARKS
+// ══════════════════════════════════════════════
+const BENCHMARKS = {
+  trading:       {profitMargin:8,  custScore:3.9, empProd:72, mktROI:2.5, growth:5.0, sdeMultBase:2.75, nps:20},
+  fb:            {profitMargin:6,  custScore:4.3, empProd:68, mktROI:2.8, growth:3.8, sdeMultBase:2.3,  nps:30},
+  services:      {profitMargin:18, custScore:4.4, empProd:80, mktROI:4.1, growth:6.2, sdeMultBase:3.2,  nps:45},
+  ecommerce:     {profitMargin:12, custScore:4.2, empProd:77, mktROI:5.0, growth:9.5, sdeMultBase:4.0,  nps:35},
+  retail:        {profitMargin:5,  custScore:4.1, empProd:72, mktROI:3.2, growth:4.5, sdeMultBase:2.75, nps:25},
+  manufacturing: {profitMargin:8,  custScore:3.9, empProd:74, mktROI:2.5, growth:3.2, sdeMultBase:2.5,  nps:15},
+};
+const INDUSTRY_LABELS = {trading:'Trading / Wholesale',fb:'F&B — Single Location',services:'Professional Services',ecommerce:'E-Commerce',retail:'Established Retail',manufacturing:'Manufacturing'};
+const WEIGHTS = {financial:0.28, customer:0.18, operations:0.18, marketing:0.14, growth:0.12, risk:0.10};
+
+let currentPanel = 0;
+let analysisResults = null;
+
+// ══════════════════════════════════════════════
+// LIVE CALCULATIONS
+// ══════════════════════════════════════════════
+function g(id){return parseFloat(document.getElementById(id)?.value)||0;}
+function fmt(n){return 'AED '+Math.round(n).toLocaleString();}
+function pct(n){return n.toFixed(1)+'%';}
+
+function calcFinancials(){
+  for(let i=0;i<3;i++){
+    const rev=g('rev'+i), cogs=g('cogs'+i), opex=g('opex'+i);
+    const gp=rev-cogs, ebitda=gp-opex;
+    const gpEl=document.getElementById('gp'+i), eEl=document.getElementById('ebitda'+i);
+    if(gpEl) gpEl.textContent=fmt(gp);
+    if(eEl) eEl.textContent=fmt(ebitda);
+  }
+  const rev0=g('rev0'), rev2=g('rev2');
+  const cagrEl=document.getElementById('cagr');
+  if(cagrEl && rev0>0) cagrEl.textContent=pct((Math.pow(rev2/rev0,0.5)-1)*100);
+}
+
+function calcSDE(){
+  calcFinancials();
+  let sdes=[];
+  for(let i=0;i<3;i++){
+    const rev=g('rev'+i), cogs=g('cogs'+i), opex=g('opex'+i);
+    const ebitda=rev-cogs-opex;
+    const ab=g('ow'+i)+g('pe'+i)+g('nr'+i)+g('rent'+i);
+    const sde=ebitda+ab;
+    sdes.push(sde);
+    const abEl=document.getElementById('ab'+i), sdeEl=document.getElementById('sde'+i);
+    if(abEl) abEl.textContent=fmt(ab);
+    if(sdeEl) sdeEl.textContent=fmt(sde);
+  }
+  const avg=(sdes[0]+sdes[1]+sdes[2])/3;
+  const el1=document.getElementById('sdeAvg'), el2=document.getElementById('sdeMargin');
+  if(el1) el1.textContent=fmt(avg);
+  if(el2){
+    const rev2=g('rev2');
+    el2.textContent=rev2>0?pct(sdes[2]/rev2*100):'—';
+  }
+}
+
+function calcAssets(){
+  const cash=g('cash'), inv=g('inventory'), equip=g('equipment'), debt_=g('debtors'), other=g('otherAssets');
+  const pay=g('payables'), debt=g('debt'), otherL=g('otherLiab');
+  const floor=cash+inv+(equip*0.7)+(debt_*0.9)-pay-debt-otherL+other;
+  const el=document.getElementById('assetFloorVal');
+  if(el) el.textContent=fmt(floor);
+}
+
+// Init
+calcFinancials(); calcSDE(); calcAssets();
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function goToPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  const target = id==='results'?'panel-results':'panel-'+id;
+  document.getElementById(target).classList.add('active');
+
+  document.querySelectorAll('.sidebar-item').forEach(s=>s.classList.remove('active'));
+  const navId = id==='results'?'nav-results':'nav-'+id;
+  const navEl = document.getElementById(navId);
+  if(navEl) navEl.classList.add('active');
+
+  if(id!=='results'){
+    currentPanel=id;
+    document.getElementById('stepIndicator').textContent=id+1;
+    document.getElementById('progressFill').style.width=((id+1)/6*100)+'%';
+  } else {
+    document.getElementById('stepIndicator').textContent='✓';
+    document.getElementById('progressFill').style.width='100%';
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function nextPanel(from){
+  const next=from+1;
+  // unlock next
+  const navEl=document.getElementById('nav-'+next);
+  if(navEl) navEl.classList.remove('locked');
+  goToPanel(next);
+  // mark done
+  const doneEl=document.getElementById('nav-'+from);
+  if(doneEl){doneEl.classList.remove('active');doneEl.classList.add('done');}
+}
+
+// ══════════════════════════════════════════════
+// SCORING ENGINE
+// ══════════════════════════════════════════════
+function clamp(v,a=0,b=100){return Math.min(b,Math.max(a,v));}
+
+function scoreFinancial(rev,cogs,opex,bench){
+  const margin=(rev-cogs-opex)/rev*100;
+  const ratio=margin/bench.profitMargin;
+  return clamp(ratio*55+(margin>0?20:0)+(ratio>1?25:ratio*25));
+}
+function scoreCustomer(rating,ret,nps,complaint,bench){
+  const rScore=(rating/5)*40;
+  const retScore=Math.min(25,(ret/70)*25);
+  const npsScore=Math.min(20,((nps+100)/200)*20);
+  const compScore=Math.max(0,15-(complaint*2));
+  const bonus=rating>=bench.custScore?5:0;
+  return clamp(rScore+retScore+npsScore+compScore+bonus);
+}
+function scoreOperations(prod,days,defect,invTurn,staffTurn,bench){
+  const prodS=Math.min(35,(prod/bench.empProd)*35);
+  const fulfillS=Math.max(0,25-days*2.5);
+  const defectS=Math.max(0,20-defect*2);
+  const invS=Math.min(12,(invTurn/12)*12);
+  const staffS=Math.max(0,8-(staffTurn/10)*4);
+  return clamp(prodS+fulfillS+defectS+invS+staffS);
+}
+function scoreMarketing(roi,conv,newC,digital,bench){
+  const roiS=Math.min(35,(roi/bench.mktROI)*35);
+  const convS=Math.min(25,conv*7);
+  const newCS=Math.min(20,(newC/50)*20);
+  const digS=Math.min(20,(digital/50)*20);
+  return clamp(roiS+convS+newCS+digS);
+}
+function scoreGrowth(rev0,rev2,bench){
+  const cagr=(Math.pow(rev2/rev0,0.5)-1)*100;
+  const ratio=cagr/bench.growth;
+  return clamp(ratio*80+(cagr>0?20:0));
+}
+function scoreRisk(custConc,debt,rev2,yearsOp,staffTurn){
+  let s=100;
+  if(custConc>30) s-=25;
+  else if(custConc>20) s-=12;
+  if(debt/rev2>0.3) s-=20;
+  if(yearsOp<2) s-=15;
+  else if(yearsOp<4) s-=8;
+  if(staffTurn>40) s-=15;
+  else if(staffTurn>25) s-=7;
+  return clamp(s);
+}
+
+// ══════════════════════════════════════════════
+// VALUATION ENGINE
+// ══════════════════════════════════════════════
+function calcValuation(sde2,multLow,multBase,multHigh,cash,debt,wacc,g1,g2,g3,tGM,tOpex,tAddbacks,tGrowth,tMultiple,rev2){
+  // SDE multiple
+  const sdeEVLow=sde2*multLow, sdeEVBase=sde2*multBase, sdeEVHigh=sde2*multHigh;
+  const sdeEqLow=sdeEVLow+cash-debt, sdeEqBase=sdeEVBase+cash-debt, sdeEqHigh=sdeEVHigh+cash-debt;
+
+  // Projections
+  const r1=rev2*(1+g1/100), r2=r1*(1+g2/100), r3=r2*(1+g3/100);
+  const ebitda1=r1*(tGM/100)-r1*(tOpex/100);
+  const ebitda2=r2*(tGM/100)-r2*(tOpex/100);
+  const ebitda3=r3*(tGM/100)-r3*(tOpex/100);
+  const sde1=ebitda1+r1*(tAddbacks/100);
+  const sde2p=ebitda2+r2*(tAddbacks/100);
+  const sde3=ebitda3+r3*(tAddbacks/100);
+  const taxRate=0.09;
+  const cf1=ebitda1*(1-taxRate), cf2=ebitda2*(1-taxRate), cf3=ebitda3*(1-taxRate);
+  const w=wacc/100;
+  const df1=1/(1+w), df2=df1/(1+w), df3=df2/(1+w);
+  const pv1=cf1*df1, pv2=cf2*df2, pv3=cf3*df3;
+  const sumPV=pv1+pv2+pv3;
+  const tv=cf3*tMultiple;
+  const pvTV=tv*df3;
+  const dcfEV=sumPV+pvTV;
+  const dcfEq=dcfEV+cash-debt;
+
+  // Asset floor
+  const inv=g('inventory'), equip=g('equipment'), debtors=g('debtors'), pay=g('payables'), oth=g('otherAssets');
+  const assetFloor=cash+inv+(equip*0.7)+(debtors*0.9)-pay-debt+oth;
+
+  // Triangulated
+  const triLow=(sdeEqLow+dcfEq*(1-0.15))/2;
+  const triBase=(sdeEqBase+dcfEq)/2;
+  const triHigh=(sdeEqHigh+dcfEq*(1+0.15))/2;
+
+  return {
+    sdeEqLow,sdeEqBase,sdeEqHigh,dcfEq,assetFloor,
+    triLow,triBase,triHigh,
+    proj:{r1,r2,r3,ebitda1,ebitda2,ebitda3,sde1,sde2p,sde3,cf1,cf2,cf3},
+    sdes:[sde1,sde2p,sde3]
+  };
+}
+
+// ══════════════════════════════════════════════
+// RISK FLAGS
+// ══════════════════════════════════════════════
+function getFlags(d,scores,bench){
+  const flags=[];
+  const margin=(d.rev2-d.cogs2-d.opex2)/d.rev2*100;
+  if(margin<0) flags.push({level:'critical',msg:`Negative profit margin of ${margin.toFixed(1)}% — business is operating at a loss. Immediate cost restructuring required.`});
+  else if(margin<bench.profitMargin*0.5) flags.push({level:'critical',msg:`Profit margin (${margin.toFixed(1)}%) is critically below the ${INDUSTRY_LABELS[d.industry]} benchmark of ${bench.profitMargin}%.`});
+  if(d.custRating<3.5) flags.push({level:'high',msg:`Customer rating of ${d.custRating}/5 is below threshold. Elevated churn risk — investigate top complaints immediately.`});
+  if(d.defectRate>8) flags.push({level:'high',msg:`Defect/error rate of ${d.defectRate}% far exceeds best practice (<2%). Quality control intervention required.`});
+  if(d.mktROI<1) flags.push({level:'high',msg:`Marketing ROI of ${d.mktROI}× means advertising spend is losing money. Reallocate budget immediately.`});
+  if(d.custConc>30) flags.push({level:'high',msg:`Top customer accounts for ${d.custConc}% of revenue — dangerous concentration risk. One lost client is a crisis.`});
+  const cagr=(Math.pow(d.rev2/d.rev0,0.5)-1)*100;
+  if(cagr<0) flags.push({level:'critical',msg:'Negative revenue growth — business is contracting. Growth strategy review required.'});
+  if(scores.overall<40) flags.push({level:'critical',msg:'Overall health score below 40 — business is in critical condition across multiple dimensions.'});
+  if(d.custReturn<30) flags.push({level:'medium',msg:`Customer return rate of ${d.custReturn}% is low. A loyalty programme could significantly improve LTV.`});
+  if(d.fulfillDays>7) flags.push({level:'medium',msg:`Fulfillment averaging ${d.fulfillDays} days. Customers increasingly expect sub-3-day service — competitive risk.`});
+  if(d.staffTurn>35) flags.push({level:'medium',msg:`Staff turnover of ${d.staffTurn}% per year is high. Knowledge loss and recruitment costs are eroding margins.`});
+  if(d.nps<0) flags.push({level:'high',msg:`Negative NPS of ${d.nps} — more detractors than promoters. Word-of-mouth is actively hurting the business.`});
+  return flags;
+}
+
+// ══════════════════════════════════════════════
+// RECOMMENDATIONS
+// ══════════════════════════════════════════════
+function getRecs(scores,d,bench){
+  const recs=[];
+  const margin=(d.rev2-d.cogs2-d.opex2)/d.rev2*100;
+  if(scores.financial<60){
+    if(margin<bench.profitMargin) recs.push({cat:'Financial',priority:'High',text:`Profit margin (${margin.toFixed(1)}%) is below the ${INDUSTRY_LABELS[d.industry]} benchmark of ${bench.profitMargin}%. Conduct a line-by-line expense audit targeting 10–15% cost reduction before investing in growth.`});
+    recs.push({cat:'Financial',priority:'Medium',text:'Implement rolling 13-week cash flow forecasting. This single tool converts cash crises from surprises into manageable decisions.'});
+  }
+  if(scores.customer<65){
+    recs.push({cat:'Customer',priority:'High',text:`Introduce post-purchase NPS surveys. The ${INDUSTRY_LABELS[d.industry]} benchmark rating is ${bench.custScore}/5 — current score is ${d.custRating}/5. Identify top 3 complaints and resolve within 30 days.`});
+    if(d.custReturn<40) recs.push({cat:'Customer',priority:'High',text:'A 5% increase in retention boosts profits by 25–95% (Bain & Company). Launch a loyalty programme — even a simple tiered discount system.'});
+  }
+  if(scores.operations<60){
+    recs.push({cat:'Operations',priority:'High',text:'Apply 5S methodology to map and eliminate workflow bottlenecks. Measure time at each stage from order to delivery.'});
+    if(d.defectRate>5) recs.push({cat:'Operations',priority:'High',text:`Defect rate of ${d.defectRate}% far exceeds the <2% best practice. Implement pre-delivery quality gates — prevention costs 10× less than failure.`});
+  }
+  if(scores.marketing<60) recs.push({cat:'Marketing',priority:'Medium',text:`Marketing ROI of ${d.mktROI}× is below the ${INDUSTRY_LABELS[d.industry]} benchmark of ${bench.mktROI}×. Implement UTM tracking, run monthly attribution analysis, cut channels returning below 2×.`});
+  if(d.custConc>25) recs.push({cat:'Risk',priority:'High',text:`Customer concentration at ${d.custConc}% is dangerous. Actively diversify — set a target of no single client exceeding 20% of revenue within 18 months.`});
+  if(d.staffTurn>30) recs.push({cat:'HR',priority:'Medium',text:`Staff turnover of ${d.staffTurn}%/year is costly (replacing an employee costs 50–200% of salary). Introduce structured onboarding, quarterly check-ins, and clear career progression paths.`});
+  if(recs.length===0) recs.push({cat:'Strategy',priority:'Low',text:'Business is performing well. Focus on margin optimisation and disciplined market expansion into adjacent segments.'});
+  return recs;
+}
+
+// ══════════════════════════════════════════════
+// HEALTH TIER
+// ══════════════════════════════════════════════
+function tier(s){
+  if(s>=80) return{label:'Excellent',color:'#0EA472'};
+  if(s>=65) return{label:'Good',color:'#2E7D32'};
+  if(s>=50) return{label:'Moderate',color:'#D4820A'};
+  if(s>=35) return{label:'At Risk',color:'#E65100'};
+  return{label:'Critical',color:'#C8322A'};
+}
+
+// ══════════════════════════════════════════════
+// MAIN ANALYSIS
+// ══════════════════════════════════════════════
+async function runFullAnalysis(){
+  document.getElementById('overlay').classList.add('show');
+  await new Promise(r=>setTimeout(r,800));
+
+  const ind=document.getElementById('industry').value;
+  const bench=BENCHMARKS[ind];
+  const bizName=document.getElementById('bizName').value||'Business';
+
+  const d={
+    industry:ind, bizName, yearsOp:g('yearsOp'), employees:g('employees'),
+    custConc:g('custConc'), ownerInvolvement:document.getElementById('ownerInvolvement').value,
+    rev0:g('rev0'), rev1:g('rev1'), rev2:g('rev2'),
+    cogs0:g('cogs0'), cogs1:g('cogs1'), cogs2:g('cogs2'),
+    opex0:g('opex0'), opex1:g('opex1'), opex2:g('opex2'),
+    ow2:g('ow2'), pe2:g('pe2'), nr2:g('nr2'), rent2:g('rent2'),
+    cash:g('cash'), inventory:g('inventory'), equipment:g('equipment'),
+    debtors:g('debtors'), payables:g('payables'), debt:g('debt'),
+    custRating:g('custRating'), custReturn:g('custReturn'), nps:g('nps'),
+    avgTx:g('avgTx'), complaintRate:g('complaintRate'),
+    empProd:g('empProd'), fulfillDays:g('fulfillDays'), defectRate:g('defectRate'),
+    invTurn:g('invTurn'), staffTurn:g('staffTurn'),
+    mktROI:g('mktROI'), convRate:g('convRate'), newCust:g('newCust'), digitalShare:g('digitalShare'),
+    g1:g('g1'), g2:g('g2'), g3:g('g3'),
+    tGM:g('tGM'), tOpex:g('tOpex'), tAddbacks:g('tAddbacks'),
+    multLow:g('multLow'), multBase:g('multBase'), multHigh:g('multHigh'),
+    wacc:g('wacc'), tGrowth:g('tGrowth'), tMultiple:g('tMultiple'),
+  };
+
+  // Scores
+  const fin=scoreFinancial(d.rev2,d.cogs2,d.opex2,bench);
+  const cust=scoreCustomer(d.custRating,d.custReturn,d.nps,d.complaintRate,bench);
+  const ops=scoreOperations(d.empProd,d.fulfillDays,d.defectRate,d.invTurn,d.staffTurn,bench);
+  const mkt=scoreMarketing(d.mktROI,d.convRate,d.newCust,d.digitalShare,bench);
+  const grw=scoreGrowth(d.rev0,d.rev2,bench);
+  const risk=scoreRisk(d.custConc,d.debt,d.rev2,d.yearsOp,d.staffTurn);
+  const overall=fin*WEIGHTS.financial+cust*WEIGHTS.customer+ops*WEIGHTS.operations+mkt*WEIGHTS.marketing+grw*WEIGHTS.growth+risk*WEIGHTS.risk;
+  const scores={financial:fin,customer:cust,operations:ops,marketing:mkt,growth:grw,risk,overall};
+
+  // Valuation
+  const ebitda2=d.rev2-d.cogs2-d.opex2;
+  const sde2=ebitda2+d.ow2+d.pe2+d.nr2+d.rent2;
+  const val=calcValuation(sde2,d.multLow,d.multBase,d.multHigh,d.cash,d.debt,d.wacc,d.g1,d.g2,d.g3,d.tGM,d.tOpex,d.tAddbacks,d.tGrowth,d.tMultiple,d.rev2);
+
+  const flags=getFlags(d,scores,bench);
+  const recs=getRecs(scores,d,bench);
+  const t=tier(overall);
+  const margin=(d.rev2-d.cogs2-d.opex2)/d.rev2*100;
+  const cagr=(Math.pow(d.rev2/d.rev0,0.5)-1)*100;
+
+  analysisResults={d,scores,val,flags,recs,tier:t,margin,cagr,sde2,bench};
+
+  // ── POPULATE RESULTS ──────────────────────────
+  document.getElementById('r-bizName').textContent=bizName;
+  document.getElementById('r-meta').textContent=INDUSTRY_LABELS[ind]+' · '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const bhsEl=document.getElementById('r-bhs');
+  bhsEl.textContent=Math.round(overall);
+  bhsEl.style.color=t.color;
+  const bhsLbl=document.getElementById('r-bhsLabel');
+  bhsLbl.textContent=t.label;
+  bhsLbl.style.color=t.color;
+
+  // sidebar
+  document.getElementById('sb-score').textContent=Math.round(overall);
+  document.getElementById('sb-score').style.color=t.color;
+  document.getElementById('sb-tier').textContent=t.label;
+
+  // Metric Tiles
+  document.getElementById('metricTiles').innerHTML=[
+    {val:margin.toFixed(1)+'%',name:'Profit Margin',sub:`Benchmark: ${bench.profitMargin}%`,cls:margin>=bench.profitMargin?'green':margin>0?'yellow':'red'},
+    {val:fmt(val.triBase),name:'Base Valuation',sub:`Range: ${fmt(val.triLow)} – ${fmt(val.triHigh)}`,cls:'blue'},
+    {val:fmt(sde2),name:'Latest SDE',sub:`Margin: ${(sde2/d.rev2*100).toFixed(1)}%`,cls:'green'},
+    {val:flags.filter(f=>f.level==='critical').length+' critical',name:'Risk Flags',sub:`${flags.length} total`,cls:flags.some(f=>f.level==='critical')?'red':'yellow'},
+  ].map(m=>`<div class="metric-tile ${m.cls}"><div class="metric-tile-val" style="color:${m.cls==='green'?'var(--green)':m.cls==='red'?'var(--red)':m.cls==='yellow'?'var(--yellow)':'var(--accent)'}">${m.val}</div><div class="metric-tile-name">${m.name}</div><div class="metric-tile-sub">${m.sub}</div></div>`).join('');
+
+  // Dimension Bars
+  const dims=[
+    {label:'Financial Health',key:'financial',weight:'28%'},
+    {label:'Customer Experience',key:'customer',weight:'18%'},
+    {label:'Operational Efficiency',key:'operations',weight:'18%'},
+    {label:'Marketing Effectiveness',key:'marketing',weight:'14%'},
+    {label:'Growth Momentum',key:'growth',weight:'12%'},
+    {label:'Risk Profile',key:'risk',weight:'10%'},
+  ];
+  document.getElementById('dimBars').innerHTML=dims.map(dim=>{
+    const s=scores[dim.key]; const t2=tier(s);
+    const barC=s>=80?'var(--green)':s>=65?'var(--accent)':s>=50?'var(--yellow)':'var(--red)';
+    return `<div class="dim-bar">
+      <div class="dim-bar-header">
+        <div class="dim-bar-label">${dim.label}<span class="dim-bar-weight" style="margin-left:6px">${dim.weight}</span></div>
+        <div class="dim-bar-right"><span class="dim-bar-score" style="color:${t2.color}">${Math.round(s)}</span><span class="dim-bar-tier">${t2.label}</span></div>
+      </div>
+      <div class="track"><div class="fill" style="width:${s}%;background:${barC}"></div></div>
+    </div>`;
+  }).join('');
+  document.getElementById('formulaBox').innerHTML=`BHS = (${Math.round(fin)}×.28)+(${Math.round(cust)}×.18)+(${Math.round(ops)}×.18)+(${Math.round(mkt)}×.14)+(${Math.round(grw)}×.12)+(${Math.round(risk)}×.10) = <strong>${overall.toFixed(1)}</strong>`;
+
+  // Valuation
+  document.getElementById('valRange').innerHTML=`
+    <div class="val-range-item"><div class="val-range-label">Low</div><div class="val-range-val">${fmt(val.triLow)}</div><div class="val-range-sub">Conservative</div></div>
+    <div class="val-range-item base"><div class="val-range-label">Base Case</div><div class="val-range-val">${fmt(val.triBase)}</div><div class="val-range-sub">Most likely</div></div>
+    <div class="val-range-item"><div class="val-range-label">High</div><div class="val-range-val">${fmt(val.triHigh)}</div><div class="val-range-sub">Optimistic</div></div>`;
+  document.getElementById('methodRows').innerHTML=`
+    <div class="method-row"><span class="method-name">SDE Multiple (${d.multBase}× base)</span><span class="method-val">${fmt(val.sdeEqBase)}</span></div>
+    <div class="method-row"><span class="method-name">DCF (WACC ${d.wacc}%, exit ${d.tMultiple}×)</span><span class="method-val">${fmt(val.dcfEq)}</span></div>
+    <div class="method-row"><span class="method-name">Asset Floor (liquidation)</span><span class="method-val">${fmt(val.assetFloor)}</span></div>`;
+
+  // SDE Waterfall
+  document.getElementById('sdeWaterfall').innerHTML=`
+    <div class="wf-row sub"><span class="wf-label">Revenue (LTM)</span><span class="wf-val">${fmt(d.rev2)}</span></div>
+    <div class="wf-row neg"><span class="wf-label">Less: COGS</span><span class="wf-val">−${fmt(d.cogs2)}</span></div>
+    <div class="wf-row sub"><span class="wf-label">Gross Profit</span><span class="wf-val">${fmt(d.rev2-d.cogs2)}</span></div>
+    <div class="wf-row neg"><span class="wf-label">Less: Operating Expenses</span><span class="wf-val">−${fmt(d.opex2)}</span></div>
+    <div class="wf-row sub"><span class="wf-label">EBITDA (Reported)</span><span class="wf-val">${fmt(ebitda2)}</span></div>
+    <div class="wf-row pos"><span class="wf-label">Plus: Owner's Salary</span><span class="wf-val">+${fmt(d.ow2)}</span></div>
+    <div class="wf-row pos"><span class="wf-label">Plus: Personal Expenses</span><span class="wf-val">+${fmt(d.pe2)}</span></div>
+    <div class="wf-row pos"><span class="wf-label">Plus: One-off Items</span><span class="wf-val">+${fmt(d.nr2)}</span></div>
+    <div class="wf-row total"><span class="wf-label">Seller's Discretionary Earnings (SDE)</span><span class="wf-val">${fmt(sde2)}</span></div>`;
+
+  // Projections Table
+  const p=val.proj;
+  document.getElementById('projTable').innerHTML=`<table class="proj-table">
+    <thead><tr><th>Line Item</th><th>Year +1</th><th>Year +2</th><th>Year +3</th></tr></thead>
+    <tbody>
+      <tr><td>Revenue</td><td>${fmt(p.r1)}</td><td>${fmt(p.r2)}</td><td>${fmt(p.r3)}</td></tr>
+      <tr><td>Gross Profit</td><td>${fmt(p.r1*d.tGM/100)}</td><td>${fmt(p.r2*d.tGM/100)}</td><td>${fmt(p.r3*d.tGM/100)}</td></tr>
+      <tr><td>EBITDA</td><td>${fmt(p.ebitda1)}</td><td>${fmt(p.ebitda2)}</td><td>${fmt(p.ebitda3)}</td></tr>
+      <tr class="sde-row"><td>Projected SDE</td><td>${fmt(p.sde1)}</td><td>${fmt(p.sde2p)}</td><td>${fmt(p.sde3)}</td></tr>
+      <tr><td>After-tax Cash Flow</td><td>${fmt(p.cf1)}</td><td>${fmt(p.cf2)}</td><td>${fmt(p.cf3)}</td></tr>
+    </tbody></table>`;
+
+  // Risk Flags
+  const flagIcons={critical:'●',high:'◆',medium:'▸'};
+  document.getElementById('riskFlags').innerHTML=flags.length===0
+    ?'<div style="color:var(--green);font-size:12px;padding:12px">✓ No significant risk flags detected.</div>'
+    :flags.map(f=>`<div class="flag ${f.level}"><div><div class="flag-level">${f.level}</div><div class="flag-msg">${f.msg}</div></div></div>`).join('');
+
+  // Recommendations
+  document.getElementById('recsList').innerHTML=recs.map(r=>`
+    <div class="rec ${r.priority==='High'?'hp':r.priority==='Medium'?'mp':'lp'}">
+      <div class="rec-tags"><span class="rec-tag cat">${r.cat}</span><span class="rec-tag ${r.priority==='High'?'hp':r.priority==='Medium'?'mp':'lp'}">${r.priority}</span></div>
+      <div class="rec-text">${r.text}</div>
+    </div>`).join('');
+
+  // Sensitivity Table
+  const mults=[2,2.5,3,3.5,4,4.5];
+  const sdeScens=[0.7,0.85,1.0,1.14,1.30];
+  let sensHtml='<table class="sens-table"><thead><tr><th>SDE Scenario</th>'+mults.map(m=>`<th>${m}×</th>`).join('')+'</tr></thead><tbody>';
+  sdeScens.forEach(sc=>{
+    sensHtml+=`<tr><td class="row-head">${Math.round(sc*100)}% of SDE</td>`;
+    mults.forEach(m=>{
+      const ev=(sde2*sc*m)+d.cash-d.debt;
+      const isBase=sc===1.0&&m===d.multBase;
+      const cls=isBase?'base-cell':ev>val.triBase*1.1?'high-cell':ev<val.triBase*0.9?'low-cell':'';
+      sensHtml+=`<td class="${cls}">${(ev/1000).toFixed(0)}k</td>`;
+    });
+    sensHtml+='</tr>';
+  });
+  sensHtml+='</tbody></table>';
+  document.getElementById('sensitivityTable').innerHTML=sensHtml;
+
+  // Unlock results nav
+  document.getElementById('nav-results').classList.remove('locked');
+
+  document.getElementById('overlay').classList.remove('show');
+  goToPanel('results');
+
+  // AI Summary
+  generateAISummary(d,scores,val,margin,cagr,sde2,t,bench);
+}
+
+// ══════════════════════════════════════════════
+// AI SUMMARY
+// ══════════════════════════════════════════════
+async function generateAISummary(d,scores,val,margin,cagr,sde2,t,bench){
+  const prompt=`You are a senior M&A analyst at a UAE boutique advisory firm. Write a professional executive summary for this SME valuation report.
+
+Business: ${d.bizName} | Industry: ${INDUSTRY_LABELS[d.industry]} | Years operating: ${d.yearsOp} | Employees: ${d.employees}
+
+FINANCIAL SUMMARY (Latest Year):
+- Revenue: AED ${d.rev2.toLocaleString()} | CAGR (3yr): ${cagr.toFixed(1)}%
+- Profit Margin: ${margin.toFixed(1)}% (benchmark: ${bench.profitMargin}%)
+- SDE: AED ${sde2.toLocaleString()} (margin: ${(sde2/d.rev2*100).toFixed(1)}%)
+
+VALUATION: Base AED ${val.triBase.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',')} | Range AED ${val.triLow.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',')} – ${val.triHigh.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+
+HEALTH SCORES: Overall ${scores.overall.toFixed(0)}/100 (${t.label}) | Financial ${scores.financial.toFixed(0)} | Customer ${scores.customer.toFixed(0)} | Operations ${scores.operations.toFixed(0)} | Marketing ${scores.marketing.toFixed(0)} | Growth ${scores.growth.toFixed(0)} | Risk ${scores.risk.toFixed(0)}
+
+KEY METRICS: Customer rating ${d.custRating}/5 | NPS ${d.nps} | Return rate ${d.custReturn}% | Marketing ROI ${d.mktROI}× | Staff turnover ${d.staffTurn}%
+
+Write 3 focused paragraphs. No bullet points. Be data-specific and direct. Do not pad.
+Paragraph 1: Overall health and valuation assessment.
+Paragraph 2: Two strongest dimensions with specific data.
+Paragraph 3: Two most critical actions for the next 60 days with specific targets.`;
+
+  try{
+    const resp=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1000,messages:[{role:"user",content:prompt}]})
+    });
+    const json=await resp.json();
+    const text=json.content?.[0]?.text||"AI summary unavailable.";
+    const el=document.getElementById('aiContent');
+    el.innerHTML='<div class="ai-text" id="aiText"></div>';
+    const tEl=document.getElementById('aiText');
+    let i=0;
+    const type=()=>{if(i<text.length){tEl.textContent+=text[i++];setTimeout(type,10);}};
+    type();
+  }catch(e){
+    document.getElementById('aiContent').innerHTML='<div class="ai-text" style="color:rgba(255,255,255,0.4)">AI summary unavailable.</div>';
+  }
+}
+
+// ══════════════════════════════════════════════
+// WORD DOC GENERATION
+// ══════════════════════════════════════════════
+async function generateWordDoc(){
+  if(!analysisResults){alert('Please run the analysis first.');return;}
+  if(typeof docx==='undefined'){alert('The document library is still loading. Please wait a few seconds and try again, or check your internet connection.');return;}
+  const btn=document.getElementById('dlBtn');
+  btn.disabled=true; btn.innerHTML='<span>⏳</span> Generating...';
+
+  try{
+  const {d,scores,val,flags,recs,tier:t,margin,cagr,sde2,bench}=analysisResults;
+  const aiText=document.getElementById('aiText')?.textContent||'AI summary not available.';
+  const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,AlignmentType,HeadingLevel,BorderStyle,WidthType,ShadingType}=docx;
+
+  const BLUE="1B4FD8", DARK="0A1628", GRAY="F0EDE8", WHITE="FFFFFF", GREEN="0EA472", RED="C8322A";
+  const bdr={style:BorderStyle.SINGLE,size:1,color:"D0D7DE"};
+  const bdrs={top:bdr,bottom:bdr,left:bdr,right:bdr};
+  const noBdr={style:BorderStyle.NONE,size:0,color:"FFFFFF"};
+  const noBdrs={top:noBdr,bottom:noBdr,left:noBdr,right:noBdr};
+
+  function h1(text){return new Paragraph({spacing:{before:400,after:160},border:{bottom:{style:BorderStyle.SINGLE,size:8,color:BLUE,space:4}},children:[new TextRun({text,bold:true,size:34,color:BLUE,font:"Calibri"})]})}
+  function h2(text){return new Paragraph({spacing:{before:280,after:100},children:[new TextRun({text,bold:true,size:26,color:DARK,font:"Calibri"})]})}
+  function body(text,opts={}){return new Paragraph({spacing:{before:60,after:100,line:300},alignment:opts.center?AlignmentType.CENTER:AlignmentType.JUSTIFIED,children:[new TextRun({text,size:22,font:"Calibri",...opts})]})}
+  function kv(label,value,valueColor){return new Paragraph({spacing:{before:40,after:60},children:[new TextRun({text:label+': ',bold:true,size:22,font:"Calibri",color:DARK}),new TextRun({text:value,size:22,font:"Calibri",color:valueColor||DARK})]})}
+  function spacer(){return new Paragraph({children:[new TextRun("")],spacing:{before:0,after:80}})}
+  function mkTable(headers,rows,widths){
+    return new Table({width:{size:widths.reduce((a,b)=>a+b,0),type:WidthType.DXA},columnWidths:widths,rows:[
+      new TableRow({tableHeader:true,children:headers.map((h,i)=>new TableCell({borders:bdrs,width:{size:widths[i],type:WidthType.DXA},shading:{fill:DARK,type:ShadingType.CLEAR},margins:{top:80,bottom:80,left:100,right:100},children:[new Paragraph({children:[new TextRun({text:h,bold:true,size:18,color:WHITE,font:"Calibri"})]})]}))}),
+      ...rows.map((row,ri)=>new TableRow({children:row.map((cell,i)=>new TableCell({borders:bdrs,width:{size:widths[i],type:WidthType.DXA},shading:{fill:ri%2===0?WHITE:GRAY,type:ShadingType.CLEAR},margins:{top:60,bottom:60,left:100,right:100},children:[new Paragraph({children:[new TextRun({text:String(cell),size:18,font:"Calibri"})]})]}))}))
+    ]});
+  }
+
+  const tierColor=t.color.replace('#','');
+  const ebitda2=d.rev2-d.cogs2-d.opex2;
+  const p=val.proj;
+
+  const doc=new Document({
+    styles:{default:{document:{run:{font:"Calibri",size:22}}}},
+    sections:[{
+      properties:{page:{size:{width:12240,height:15840},margin:{top:1080,right:1080,bottom:1080,left:1080}}},
+      children:[
+        // Cover
+        new Paragraph({spacing:{before:1400,after:100},alignment:AlignmentType.CENTER,children:[new TextRun({text:"BIZIQ SME VALUATION REPORT",bold:true,size:52,color:BLUE,font:"Calibri"})]}),
+        new Paragraph({spacing:{before:40,after:80},alignment:AlignmentType.CENTER,border:{bottom:{style:BorderStyle.SINGLE,size:6,color:BLUE,space:4}},children:[new TextRun({text:d.bizName,size:36,font:"Calibri",color:DARK})]}),
+        spacer(),spacer(),
+        new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:40,after:40},children:[new TextRun({text:`Industry: ${INDUSTRY_LABELS[d.industry]}`,size:24,font:"Calibri",color:"444444"})]}),
+        new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:20,after:20},children:[new TextRun({text:`Analysis Date: ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}`,size:22,font:"Calibri",color:"555555"})]}),
+        new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:20,after:20},children:[new TextRun({text:`Prepared by BizIQ — Samarth Dhamani, JESS Arabian Ranches`,size:22,font:"Calibri",color:"555555"})]}),
+        spacer(),spacer(),
+        new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:80,after:80},children:[new TextRun({text:`OVERALL HEALTH SCORE: ${Math.round(scores.overall)}/100 — ${t.label.toUpperCase()}`,bold:true,size:30,color:BLUE,font:"Calibri"})]}),
+        new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:40,after:40},children:[new TextRun({text:`Base Valuation: ${fmt(val.triBase)}  |  Range: ${fmt(val.triLow)} – ${fmt(val.triHigh)}`,bold:true,size:26,color:GREEN,font:"Calibri"})]}),
+        new Paragraph({children:[new TextRun({text:""})],pageBreakBefore:true}),
+
+        // Executive Summary
+        h1("Executive Summary"),
+        body(aiText),
+        spacer(),
+
+        // Business Profile
+        h1("1. Business Profile"),
+        mkTable(['Field','Detail'],[
+          ['Business Name',d.bizName],['Industry',INDUSTRY_LABELS[d.industry]],
+          ['Years Operating',d.yearsOp.toString()],['Employees',d.employees.toString()],
+          ['Owner Involvement',d.ownerInvolvement],['Top Customer Concentration',d.custConc+'%'],
+        ],[3000,5360]),
+        spacer(),
+
+        // Health Score
+        h1("2. Business Health Score"),
+        body(`Overall BHS: ${Math.round(scores.overall)}/100 — ${t.label}. Weighted across six dimensions.`),
+        spacer(),
+        mkTable(['Dimension','Weight','Score','Tier'],[
+          ['Financial Health','28%',Math.round(scores.financial).toString(),scores.financial>=65?'Good/Excellent':'At Risk/Critical'],
+          ['Customer Experience','18%',Math.round(scores.customer).toString(),scores.customer>=65?'Good/Excellent':'Needs Attention'],
+          ['Operational Efficiency','18%',Math.round(scores.operations).toString(),scores.operations>=65?'Good/Excellent':'Needs Attention'],
+          ['Marketing Effectiveness','14%',Math.round(scores.marketing).toString(),scores.marketing>=65?'Good/Excellent':'Needs Attention'],
+          ['Growth Momentum','12%',Math.round(scores.growth).toString(),scores.growth>=65?'Good/Excellent':'Needs Attention'],
+          ['Risk Profile','10%',Math.round(scores.risk).toString(),scores.risk>=65?'Good/Excellent':'Elevated Risk'],
+        ],[2800,1200,1200,3160]),
+        spacer(),
+
+        // SDE
+        h1("3. Seller's Discretionary Earnings (SDE)"),
+        body("SDE represents the true cash flow available to a buyer — the most relevant profit metric for owner-operated SMEs."),
+        spacer(),
+        mkTable(['Line Item','Year −3','Year −2','Year −1 (LTM)'],[
+          ['Revenue',fmt(d.rev0),fmt(d.rev1),fmt(d.rev2)],
+          ['Less: COGS',fmt(d.cogs0),fmt(d.cogs1),fmt(d.cogs2)],
+          ['Gross Profit',fmt(d.rev0-d.cogs0),fmt(d.rev1-d.cogs1),fmt(d.rev2-d.cogs2)],
+          ['Less: OPEX',fmt(d.opex0),fmt(d.opex1),fmt(d.opex2)],
+          ['EBITDA (Reported)',fmt(d.rev0-d.cogs0-d.opex0),fmt(d.rev1-d.cogs1-d.opex1),fmt(ebitda2)],
+          ['Plus: Owner Add-backs',fmt(g('ow0')+g('pe0')+g('nr0')+g('rent0')),fmt(g('ow1')+g('pe1')+g('nr1')+g('rent1')),fmt(d.ow2+d.pe2+d.nr2+d.rent2)],
+          ['SDE',fmt(g('rev0')-g('cogs0')-g('opex0')+g('ow0')+g('pe0')+g('nr0')+g('rent0')),fmt(g('rev1')-g('cogs1')-g('opex1')+g('ow1')+g('pe1')+g('nr1')+g('rent1')),fmt(sde2)],
+        ],[2600,1920,1920,1920]),
+        spacer(),
+
+        // Valuation
+        h1("4. Valuation — Three-Method Triangulation"),
+        h2("4.1 SDE Multiple Method"),
+        mkTable(['','Low ('+d.multLow+'×)','Base ('+d.multBase+'×)','High ('+d.multHigh+'×)'],[
+          ['Enterprise Value',fmt(sde2*d.multLow),fmt(sde2*d.multBase),fmt(sde2*d.multHigh)],
+          ['Plus: Cash',fmt(d.cash),fmt(d.cash),fmt(d.cash)],
+          ['Less: Bank Debt',fmt(-d.debt),fmt(-d.debt),fmt(-d.debt)],
+          ['Equity Value to Seller',fmt(val.sdeEqLow),fmt(val.sdeEqBase),fmt(val.sdeEqHigh)],
+        ],[2160,2000,2000,2200]),
+        spacer(),
+        h2("4.2 DCF Method"),
+        mkTable(['Metric','Value'],[
+          ['Discount Rate (WACC)',d.wacc+'%'],
+          ['Terminal Exit Multiple',d.tMultiple+'×'],
+          ['DCF Enterprise Value',fmt(val.dcfEq+d.debt-d.cash)],
+          ['DCF Equity Value',fmt(val.dcfEq)],
+        ],[3500,4860]),
+        spacer(),
+        h2("4.3 Triangulated Range"),
+        mkTable(['','Low','Base','High'],[
+          ['Triangulated Equity Value',fmt(val.triLow),fmt(val.triBase),fmt(val.triHigh)],
+          ['Asset Floor',fmt(val.assetFloor),fmt(val.assetFloor),fmt(val.assetFloor)],
+        ],[2160,2000,2000,2200]),
+        spacer(),
+
+        // Projections
+        h1("5. Three-Year Financial Projections"),
+        mkTable(['','Year +1','Year +2','Year +3'],[
+          ['Revenue Growth Assumption',d.g1+'%',d.g2+'%',d.g3+'%'],
+          ['Revenue',fmt(p.r1),fmt(p.r2),fmt(p.r3)],
+          ['Gross Profit',fmt(p.r1*d.tGM/100),fmt(p.r2*d.tGM/100),fmt(p.r3*d.tGM/100)],
+          ['EBITDA',fmt(p.ebitda1),fmt(p.ebitda2),fmt(p.ebitda3)],
+          ['Projected SDE',fmt(p.sde1),fmt(p.sde2p),fmt(p.sde3)],
+          ['After-tax Cash Flow',fmt(p.cf1),fmt(p.cf2),fmt(p.cf3)],
+        ],[2360,2000,2000,2000]),
+        spacer(),
+
+        // Risk
+        h1("6. Risk Assessment"),
+        body(`${flags.length} risk flags identified (${flags.filter(f=>f.level==='critical').length} critical, ${flags.filter(f=>f.level==='high').length} high, ${flags.filter(f=>f.level==='medium').length} medium).`),
+        spacer(),
+        ...flags.map(f=>new Paragraph({spacing:{before:60,after:80},children:[new TextRun({text:`[${f.level.toUpperCase()}] `,bold:true,size:20,font:"Calibri",color:f.level==='critical'?RED:f.level==='high'?"D4820A":BLUE}),new TextRun({text:f.msg,size:20,font:"Calibri"})]})),
+        spacer(),
+
+        // Recommendations
+        h1("7. Strategic Recommendations"),
+        ...recs.map(r=>new Paragraph({spacing:{before:80,after:100},children:[new TextRun({text:`[${r.priority.toUpperCase()} — ${r.cat}] `,bold:true,size:20,font:"Calibri",color:r.priority==='High'?RED:r.priority==='Medium'?"D4820A":GREEN}),new TextRun({text:r.text,size:20,font:"Calibri"})]})),
+        spacer(),
+
+        // Disclaimer
+        h1("Disclaimer"),
+        body("This report was prepared by Samarth Dhamani as part of a pro-bono student advisory practice. It is a directional valuation for informational purposes only and does not constitute formal financial advice. Real transactions depend on additional factors including customer concentration, lease terms, and buyer financing. All conclusions should be verified with a licensed financial advisor before acting upon them.",{color:"777777"}),
+      ]
+    }]
+  });
+
+  const buf=await docx.Packer.toBlob(doc);
+  const url=URL.createObjectURL(buf);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`BizIQ_Report_${d.bizName.replace(/\s+/g,'_')}_${new Date().toISOString().slice(0,10)}.docx`;
+  a.click();
+  URL.revokeObjectURL(url);
+  btn.disabled=false;
+  btn.innerHTML='<span class="dl-btn-icon">📄</span> Download Word Report';
+  }catch(err){
+    console.error('Word generation error:',err);
+    alert('Sorry — there was an error generating the Word document: '+err.message);
+    const btn2=document.getElementById('dlBtn');
+    btn2.disabled=false;
+    btn2.innerHTML='<span class="dl-btn-icon">📄</span> Download Word Report';
+  }
+}
+</script>
+</body>
+</html>
